@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0",
+  "title": "Đề luyện tập Toán học - Mẫu",
+  "description": "Đề mẫu minh họa đủ 3 dạng câu hỏi kèm công thức LaTeX cho KaTeX.",
+  "questions": [
+    {
+      "id": "p1_q1",
+      "part": "I",
+      "number": 1,
+      "type": "mcq",
+      "prompt": "Đạo hàm của hàm số $y = x^2 + 3x$ là:",
+      "points": 0.25,
+      "options": [
+        { "key": "A", "text": "$2x + 3$" },
+        { "key": "B", "text": "$x + 3$" },
+        { "key": "C", "text": "$2x$" },
+        { "key": "D", "text": "$x^2 + 3$" }
+      ],
+      "answer": "A",
+      "explanation": "Áp dụng công thức đạo hàm cơ bản: $(x^2 + 3x)' = 2x + 3$."
+    },
+    {
+      "id": "p2_q1",
+      "part": "II",
+      "number": 1,
+      "type": "tf_matrix",
+      "prompt": "Xét hàm số $y = x^2 - 2x$:",
+      "scoringTable": {
+        "0": 0,
+        "1": 0.1,
+        "2": 0.25,
+        "3": 0.5,
+        "4": 1.0
+      },
+      "statements": [
+        { "key": "a", "text": "Đồ thị có đỉnh tại $(1; -1)$.", "answer": true },
+        { "key": "b", "text": "Hàm số đồng biến trên $(-\\infty; 1)$.", "answer": false },
+        { "key": "c", "text": "Đồ thị cắt trục tung tại $(0; 0)$.", "answer": true },
+        { "key": "d", "text": "Giá trị nhỏ nhất của hàm số bằng $-2$.", "answer": false }
+      ],
+      "explanation": "Hàm số đạt cực tiểu (giá trị nhỏ nhất) tại $x = 1$ với $y = -1$."
+    },
+    {
+      "id": "p3_q1",
+      "part": "III",
+      "number": 1,
+      "type": "short_answer",
+      "prompt": "Tính giá trị gần đúng của $\\frac{1}{3}$ (làm tròn 2 chữ số thập phân).",
+      "points": 0.5,
+      "answer": "0.33",
+      "grading": {
+        "mode": "numeric",
+        "tolerance": 0.005,
+        "decimalSeparators": [".", ","],
+        "trim": true
+      },
+      "explanation": "$\\frac{1}{3} \\approx 0.33$."
+    }
+  ]
+}
