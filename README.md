@@ -49,10 +49,19 @@ Mỗi stage được làm trên một nhánh riêng, kiểm tra đầy đủ (`l
 - Xem lại chi tiết bài làm và đáp án của từng lần làm.
 - Rà soát UX, xử lý lỗi biên và tài liệu triển khai lên Vercel.
 
+### Stage 7A — Hệ thống User đơn giản (Backend & Database)
+- Thêm bảng `users`, cột `ownerId` cho `exams` và `userId` cho `attempts`.
+- Auth `username` + `password` gọn nhẹ dùng `node:crypto` (`scryptSync` + salt + HTTP-only cookie ký HMAC-SHA256 qua `AUTH_SECRET`).
+- API `/api/auth/register`, `/api/auth/login`, `/api/auth/logout`.
+
+### Stage 7B — Giao diện Đăng nhập/Đăng ký & Áp dụng quyền
+- Trang `/login` (2 tab Đăng nhập / Đăng ký), header hiện user & nút Đăng xuất.
+- Kho đề dùng chung; chỉ người tạo (`ownerId`) được đổi tên/xoá đề; lịch sử làm bài riêng theo từng user.
+
 ## Phạm vi ngoài MVP (Out of Scope)
-- Không đăng nhập / tài khoản (Auth).
 - Không OCR ảnh/PDF.
 - Không rich-text editor.
+- Không email verification / 2FA / reset password.
 
 ## Chạy ở môi trường local
 
@@ -70,7 +79,7 @@ npm run dev
 
 ## Triển khai lên Vercel
 1. Kết nối repository GitHub này với một project trên Vercel.
-2. Vào **Project Settings → Environment Variables**, thêm biến `DATABASE_URL` (giá trị Neon Pooled connection string).
+2. Vào **Project Settings → Environment Variables**, thêm `DATABASE_URL` (Neon Pooled connection string) và `AUTH_SECRET` (chuỗi ngẫu nhiên bất kỳ dùng để ký cookie session).
 3. Deploy từ nhánh `main`. Schema PostgreSQL đã được đẩy bằng `npm run db:push`.
 
 ## Lệnh kiểm tra bắt buộc trước khi commit
