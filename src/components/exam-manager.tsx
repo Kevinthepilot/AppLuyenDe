@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { JsonFormatGuide } from "@/components/json-format-guide";
 import type { ValidationIssue } from "@/lib/exam";
 
 export interface ExamSummary {
@@ -186,6 +187,8 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
           File JSON sẽ được kiểm tra chặt chẽ bằng Zod trước khi lưu. Nếu có
           trường thiếu hoặc sai định dạng, hệ thống sẽ báo rõ vị trí câu/trường.
         </p>
+
+        <JsonFormatGuide />
 
         <form onSubmit={handleUpload} className="mt-5 space-y-4">
           <div>
