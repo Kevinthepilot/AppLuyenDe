@@ -351,6 +351,12 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
                       >
                         Làm bài
                       </Link>
+                      <Link
+                        href={`/history?examId=${exam.id}`}
+                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      >
+                        Lịch sử
+                      </Link>
                       <button
                         type="button"
                         disabled={isBusy}

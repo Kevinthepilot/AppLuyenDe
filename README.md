@@ -68,6 +68,11 @@ npm run dev
 - `npm run db:generate`: Sinh file migration vào thư mục `drizzle/`
 - `npm run db:push`: Đẩy schema trực tiếp lên Neon PostgreSQL
 
+## Triển khai lên Vercel
+1. Kết nối repository GitHub này với một project trên Vercel.
+2. Vào **Project Settings → Environment Variables**, thêm biến `DATABASE_URL` (giá trị Neon Pooled connection string).
+3. Deploy từ nhánh `main`. Schema PostgreSQL đã được đẩy bằng `npm run db:push`.
+
 ## Lệnh kiểm tra bắt buộc trước khi commit
 
 ```bash

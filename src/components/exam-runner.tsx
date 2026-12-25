@@ -224,7 +224,13 @@ export function ExamRunner({ exam }: ExamRunnerProps) {
                   {formatScore(submission.result.totalMax)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link
+                  href={`/history/${submission.attemptId}`}
+                  className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100"
+                >
+                  Xem chi tiết lịch sử
+                </Link>
                 <button
                   type="button"
                   onClick={handleRetry}
