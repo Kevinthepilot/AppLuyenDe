@@ -1,15 +1,24 @@
-import { desc, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
+import { redirect } from "next/navigation";
 import { ExamManager, type ExamSummary } from "@/components/exam-manager";
 import { getDb } from "@/db";
-import { exams } from "@/db/schema";
+import { exams, users } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export default async function ExamsPage() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const db = getDb();
   const rows = await db
     .select({
       id: exams.id,
+      ownerId: exams.ownerId,
+      ownerUsername: users.username,
       title: exams.title,
       description: exams.description,
       schemaVersion: exams.schemaVersion,
@@ -18,10 +27,13 @@ export default async function ExamsPage() {
       updatedAt: exams.updatedAt,
     })
     .from(exams)
+    .innerJoin(users, eq(exams.ownerId, users.id))
     .orderBy(desc(exams.createdAt));
 
   const initialExams: ExamSummary[] = rows.map((row) => ({
     id: row.id,
+    ownerId: row.ownerId,
+    ownerUsername: row.ownerUsername,
     title: row.title,
     description: row.description,
     schemaVersion: row.schemaVersion,
@@ -37,11 +49,11 @@ export default async function ExamsPage() {
           Kho đề &amp; Nạp đề thi
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Nạp file JSON đề thi theo format chuẩn, đổi tên hoặc xoá các đề đã lưu.
+          Kho đề dùng chung cho mọi thành viên. Bạn chỉ có thể đổi tên hoặc xoá đề thi do chính mình nạp.
         </p>
       </div>
 
-      <ExamManager initialExams={initialExams} />
+      <ExamManager initialExams={initialExams} currentUserId={user.id} />
     </main>
   );
 }

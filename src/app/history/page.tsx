@@ -1,7 +1,9 @@
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getDb } from "@/db";
 import { attempts, exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,11 @@ type HistoryPageProps = {
 };
 
 export default async function HistoryPage({ searchParams }: HistoryPageProps) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const { examId } = await searchParams;
   const hasValidExamFilter = typeof examId === "string" && UUID_REGEX.test(examId);
 
@@ -45,9 +52,11 @@ export default async function HistoryPage({ searchParams }: HistoryPageProps) {
 
   const rows = hasValidExamFilter
     ? await baseQuery
-        .where(eq(attempts.examId, examId))
+        .where(and(eq(attempts.userId, user.id), eq(attempts.examId, examId)))
         .orderBy(desc(attempts.submittedAt))
-    : await baseQuery.orderBy(desc(attempts.submittedAt));
+    : await baseQuery
+        .where(eq(attempts.userId, user.id))
+        .orderBy(desc(attempts.submittedAt));
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-10">

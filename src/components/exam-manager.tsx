@@ -7,6 +7,8 @@ import type { ValidationIssue } from "@/lib/exam";
 
 export interface ExamSummary {
   id: string;
+  ownerId: string;
+  ownerUsername: string;
   title: string;
   description: string | null;
   schemaVersion: string;
@@ -17,6 +19,7 @@ export interface ExamSummary {
 
 interface ExamManagerProps {
   initialExams: ExamSummary[];
+  currentUserId: string;
 }
 
 function formatDate(isoString: string): string {
@@ -31,7 +34,7 @@ function formatDate(isoString: string): string {
   }).format(date);
 }
 
-export function ExamManager({ initialExams }: ExamManagerProps) {
+export function ExamManager({ initialExams, currentUserId }: ExamManagerProps) {
   const [exams, setExams] = useState<ExamSummary[]>(initialExams);
   const [customTitle, setCustomTitle] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -339,6 +342,7 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
 
                     <p className="mt-1.5 text-xs text-slate-500">
                       {exam.questionCount} câu · Schema v{exam.schemaVersion} ·
+                      Người tạo: <span className="font-medium text-slate-700">{exam.ownerUsername}</span> ·
                       Nạp lúc {formatDate(exam.createdAt)}
                     </p>
                   </div>
@@ -357,22 +361,26 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
                       >
                         Lịch sử
                       </Link>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => startRename(exam)}
-                        className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-                      >
-                        Đổi tên
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isBusy}
-                        onClick={() => void handleDelete(exam)}
-                        className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
-                      >
-                        Xoá
-                      </button>
+                      {exam.ownerId === currentUserId && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => startRename(exam)}
+                            className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                          >
+                            Đổi tên
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => void handleDelete(exam)}
+                            className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-100 disabled:opacity-60"
+                          >
+                            Xoá
+                          </button>
+                        </>
+                      )}
                     </div>
                   )}
                 </li>

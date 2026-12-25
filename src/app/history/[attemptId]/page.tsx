@@ -1,9 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MathText } from "@/components/math-text";
 import { getDb } from "@/db";
 import { attempts, exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import type { QuestionGradeResult } from "@/lib/exam";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +44,11 @@ type AttemptDetailPageProps = {
 export default async function AttemptDetailPage({
   params,
 }: AttemptDetailPageProps) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const { attemptId } = await params;
   if (!UUID_REGEX.test(attemptId)) {
     notFound();
@@ -62,7 +68,7 @@ export default async function AttemptDetailPage({
     })
     .from(attempts)
     .innerJoin(exams, eq(attempts.examId, exams.id))
-    .where(eq(attempts.id, attemptId));
+    .where(and(eq(attempts.id, attemptId), eq(attempts.userId, user.id)));
 
   if (!record) {
     notFound();
