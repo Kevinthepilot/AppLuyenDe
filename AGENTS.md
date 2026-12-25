@@ -5,7 +5,7 @@ Xây dựng web app luyện đề thi theo format mới của BGD&ĐT Việt Nam
 
 - **MVP**: Người dùng nạp đề (file JSON theo format chuẩn) → Quản lý đề (đặt tên, xem danh sách, xoá) → Làm bài, chấm điểm tự động → Lưu lịch sử kết quả làm bài.
 - **Ngôn ngữ giao diện (UI)**: Tiếng Việt.
-- **Out of Scope**: Không làm đăng nhập/tài khoản (Auth), không OCR ảnh/PDF, không rich-text editor, và không tự bịa thêm tính năng ngoài yêu cầu.
+- **Out of Scope**: Không làm OCR ảnh/PDF, không rich-text editor, không email/2FA/reset password, và không tự bịa thêm tính năng ngoài yêu cầu. (User system đơn giản `username` + `password` được bổ sung từ Stage 7 theo yêu cầu người dùng.)
 
 ## 2. Tech Stack & Hosting
 - **Framework**: Next.js (App Router) + TypeScript + Tailwind CSS (host trên **Vercel**).

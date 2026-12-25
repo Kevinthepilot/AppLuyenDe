@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { attempts, exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import { gradeExam, type UserAnswersMap } from "@/lib/exam";
 
 const UUID_REGEX =
@@ -12,6 +13,14 @@ type RouteContext = {
 };
 
 export async function POST(request: Request, context: RouteContext) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Vui lòng đăng nhập để nộp bài và lưu kết quả." },
+      { status: 401 },
+    );
+  }
+
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: "Mã đề thi không hợp lệ." }, { status: 400 });
@@ -61,6 +70,7 @@ export async function POST(request: Request, context: RouteContext) {
       .insert(attempts)
       .values({
         examId: examRow.id,
+        userId: user.id,
         answers,
         result,
         totalEarned: result.totalEarned,

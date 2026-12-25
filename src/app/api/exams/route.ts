@@ -2,6 +2,7 @@ import { desc, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 import { validateExamJson } from "@/lib/exam";
 
 export async function GET() {
@@ -31,6 +32,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Vui lòng đăng nhập để nạp đề thi." },
+      { status: 401 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -90,6 +99,7 @@ export async function POST(request: Request) {
     const [created] = await db
       .insert(exams)
       .values({
+        ownerId: user.id,
         title: finalTitle,
         description: validation.data.description ?? null,
         schemaVersion: validation.data.schemaVersion,
