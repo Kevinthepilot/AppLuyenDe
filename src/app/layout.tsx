@@ -32,6 +32,9 @@ export default function RootLayout({
               <Link href="/exams" className="hover:text-slate-900">
                 Kho đề
               </Link>
+              <Link href="/history" className="hover:text-slate-900">
+                Lịch sử
+              </Link>
             </nav>
           </div>
         </header>
