@@ -59,8 +59,14 @@ Mỗi stage được làm trên một nhánh riêng, kiểm tra đầy đủ (`l
 ```bash
 npm install
 cp .env.example .env.local
+# Điền DATABASE_URL của Neon (Pooled connection) vào .env.local
+npm run db:push
 npm run dev
 ```
+
+### Lệnh Database (Drizzle)
+- `npm run db:generate`: Sinh file migration vào thư mục `drizzle/`
+- `npm run db:push`: Đẩy schema trực tiếp lên Neon PostgreSQL
 
 ## Lệnh kiểm tra bắt buộc trước khi commit
 
