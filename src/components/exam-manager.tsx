@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+import { JsonFormatGuide } from "@/components/json-format-guide";
 import type { ValidationIssue } from "@/lib/exam";
 
 export interface ExamSummary {
@@ -186,6 +188,8 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
           trường thiếu hoặc sai định dạng, hệ thống sẽ báo rõ vị trí câu/trường.
         </p>
 
+        <JsonFormatGuide />
+
         <form onSubmit={handleUpload} className="mt-5 space-y-4">
           <div>
             <label
@@ -341,6 +345,12 @@ export function ExamManager({ initialExams }: ExamManagerProps) {
 
                   {!isEditing && (
                     <div className="flex shrink-0 items-center gap-2">
+                      <Link
+                        href={`/exams/${exam.id}`}
+                        className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+                      >
+                        Làm bài
+                      </Link>
                       <button
                         type="button"
                         disabled={isBusy}
