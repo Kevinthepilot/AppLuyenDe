@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ExamRunner, type PublicExam, type PublicExamQuestion } from "@/components/exam-runner";
 import { getDb } from "@/db";
 import { exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +15,11 @@ type PageProps = {
 };
 
 export default async function TakeExamPage({ params }: PageProps) {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/login");
+  }
+
   const { id } = await params;
   if (!UUID_REGEX.test(id)) {
     notFound();

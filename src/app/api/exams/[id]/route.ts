@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { exams } from "@/db/schema";
+import { getCurrentUser } from "@/lib/auth";
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -11,6 +12,14 @@ type RouteContext = {
 };
 
 export async function PATCH(request: Request, context: RouteContext) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Vui lòng đăng nhập để đổi tên đề thi." },
+      { status: 401 },
+    );
+  }
+
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: "Mã đề thi không hợp lệ." }, { status: 400 });
@@ -39,6 +48,22 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     const db = getDb();
+    const [existing] = await db
+      .select({ id: exams.id, ownerId: exams.ownerId })
+      .from(exams)
+      .where(eq(exams.id, id));
+
+    if (!existing) {
+      return NextResponse.json({ error: "Không tìm thấy đề thi." }, { status: 404 });
+    }
+
+    if (existing.ownerId !== user.id) {
+      return NextResponse.json(
+        { error: "Bạn chỉ có thể đổi tên đề thi do mình tạo." },
+        { status: 403 },
+      );
+    }
+
     const [updated] = await db
       .update(exams)
       .set({
@@ -49,6 +74,7 @@ export async function PATCH(request: Request, context: RouteContext) {
       .where(eq(exams.id, id))
       .returning({
         id: exams.id,
+        ownerId: exams.ownerId,
         title: exams.title,
         description: exams.description,
         schemaVersion: exams.schemaVersion,
@@ -57,11 +83,12 @@ export async function PATCH(request: Request, context: RouteContext) {
         updatedAt: exams.updatedAt,
       });
 
-    if (!updated) {
-      return NextResponse.json({ error: "Không tìm thấy đề thi." }, { status: 404 });
-    }
-
-    return NextResponse.json({ exam: updated });
+    return NextResponse.json({
+      exam: {
+        ...updated,
+        ownerUsername: user.username,
+      },
+    });
   } catch (error) {
     console.error("PATCH /api/exams/[id] error:", error);
     return NextResponse.json(
@@ -72,6 +99,14 @@ export async function PATCH(request: Request, context: RouteContext) {
 }
 
 export async function DELETE(_request: Request, context: RouteContext) {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Vui lòng đăng nhập để xoá đề thi." },
+      { status: 401 },
+    );
+  }
+
   const { id } = await context.params;
   if (!UUID_REGEX.test(id)) {
     return NextResponse.json({ error: "Mã đề thi không hợp lệ." }, { status: 400 });
@@ -79,14 +114,26 @@ export async function DELETE(_request: Request, context: RouteContext) {
 
   try {
     const db = getDb();
+    const [existing] = await db
+      .select({ id: exams.id, ownerId: exams.ownerId })
+      .from(exams)
+      .where(eq(exams.id, id));
+
+    if (!existing) {
+      return NextResponse.json({ error: "Không tìm thấy đề thi." }, { status: 404 });
+    }
+
+    if (existing.ownerId !== user.id) {
+      return NextResponse.json(
+        { error: "Bạn chỉ có thể xoá đề thi do mình tạo." },
+        { status: 403 },
+      );
+    }
+
     const [deleted] = await db
       .delete(exams)
       .where(eq(exams.id, id))
       .returning({ id: exams.id });
-
-    if (!deleted) {
-      return NextResponse.json({ error: "Không tìm thấy đề thi." }, { status: 404 });
-    }
 
     return NextResponse.json({ deletedId: deleted.id });
   } catch (error) {

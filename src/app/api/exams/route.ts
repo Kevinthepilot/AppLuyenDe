@@ -1,16 +1,26 @@
-import { desc, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { exams } from "@/db/schema";
+import { exams, users } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 import { validateExamJson } from "@/lib/exam";
 
 export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "Vui lòng đăng nhập để xem danh sách đề thi." },
+      { status: 401 },
+    );
+  }
+
   try {
     const db = getDb();
     const rows = await db
       .select({
         id: exams.id,
+        ownerId: exams.ownerId,
+        ownerUsername: users.username,
         title: exams.title,
         description: exams.description,
         schemaVersion: exams.schemaVersion,
@@ -19,6 +29,7 @@ export async function GET() {
         updatedAt: exams.updatedAt,
       })
       .from(exams)
+      .innerJoin(users, eq(exams.ownerId, users.id))
       .orderBy(desc(exams.createdAt));
 
     return NextResponse.json({ exams: rows });
@@ -107,6 +118,7 @@ export async function POST(request: Request) {
       })
       .returning({
         id: exams.id,
+        ownerId: exams.ownerId,
         title: exams.title,
         description: exams.description,
         schemaVersion: exams.schemaVersion,
@@ -118,6 +130,7 @@ export async function POST(request: Request) {
       {
         exam: {
           ...created,
+          ownerUsername: user.username,
           questionCount: content.questions.length,
         },
       },
